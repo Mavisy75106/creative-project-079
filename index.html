@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meta AI Instagram Exploit — Attack Chain Visualizer</title>
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --text: #e0e0e8;
+  --text-muted: #8888a0;
+  --accent-1: #e1306c;
+  --accent-2: #8e44ad;
+  --accent-3: #00d4aa;
+  --accent-4: #f39c12;
+  --accent-5: #3498db;
+  --glow: rgba(225,48,108,0.3);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+#header {
+  padding: 16px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  background: var(--surface);
+}
+#header h1 {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--accent-1);
+  text-transform: uppercase;
+}
+#header .meta {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+#canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 56px);
+}
+canvas#main {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#info-panel {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  right: 16px;
+  background: rgba(10,10,15,0.92);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px;
+  padding: 16px 20px;
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  backdrop-filter: blur(8px);
+  max-width: 900px;
+  margin: 0 auto;
+  left: 50%;
+  transform: translateX(-50%);
+}
+#info-panel .phase-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--accent-1);
+  margin-bottom: 4px;
+}
+#info-panel .phase-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+#info-panel .phase-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  max-width: 500px;
+}
+#info-panel .phase-icon {
+  font-size: 28px;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+#timeline {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  z-index: 10;
+}
+#timeline .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  cursor: pointer;
+  transition: all 0.3s;
+}
+#timeline .dot.active {
+  background: var(--accent-1);
+  box-shadow: 0 0 8px var(--glow);
+  transform: scale(1.3);
+}
+#timeline .dot:hover {
+  background: rgba(255,255,255,0.4);
+}
+#source-link {
+  position: absolute;
+  top: 8px;
+  right: 16px;
+  font-size: 10px;
+  color: var(--text-muted);
+  z-index: 10;
+  text-decoration: none;
+  opacity: 0.6;
+}
+#source-link:hover { opacity: 1; }
+#legend {
+  position: absolute;
+  top: 8px;
+  left: 16px;
+  font-size: 10px;
+  color: var(--text-muted);
+  z-index: 10;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+#legend .legend-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#legend .legend-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+</style>
+</head>
+<body>
+<div id="header">
+  <h1>🔐 Meta AI Instagram Exploit — Attack Chain</h1>
+  <span class="meta">HN #1 · 1407pts · 334c · Jun 2026</span>
+</div>
+<div id="canvas-wrap">
+  <canvas id="main"></canvas>
+  <a id="source-link" href="https://www.0xsid.com/blog/meta-account-takeover-fiasco" target="_blank">Source: 0xsid.com →</a>
+  <div id="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent-1)"></div>AI Bot</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent-2)"></div>Deep Link</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent-3)"></div>Token</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent-4)"></div>OAuth</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent-5)"></div>Hijack</div>
+  </div>
+  <div id="info-panel">
+    <div id="panel-icon" class="phase-icon">🤖</div>
+    <div>
+      <div id="panel-phase" class="phase-label">PHASE 1 OF 5</div>
+      <div id="panel-title" class="phase-title">Meta AI Bot Enters DM</div>
+      <div id="panel-desc" class="phase-desc">
+        User sends a message to Meta AI on Instagram. The AI responds with a personalized video/deepfake link generated from the user's chat history.
+      </div>
+    </div>
+  </div>
+  <div id="timeline"></div>
+</div>
+<script>
+// Attack chain visualization — pattern from creative-developer skill
+// Attack chain pattern: phase-based node-link layout with data-stream particles flowing between stages
+
+const phases = [
+  {
+    name: "Meta AI Bot Enters DM",
+    icon: "🤖",
+    desc: "User sends a message to Meta AI on Instagram. The AI responds with a personalized video/deepfake link generated from the user's chat history.",
+    color: "#e1306c",
+    detail: "The AI learns about the user's interests, friends, and even their voice from months of DM interactions.",
+    attack: "AI Personalization → Contextual Link Generation"
+  },
+  {
+    name: "Deepfake Link Generated",
+    icon: "🎬",
+    desc: "Meta AI creates a custom deepfake video link using the user's face and a trending audio clip.",
+    color: "#8e44ad",
+    detail: "The link appears legitimate — hosted on a Meta subdomain (ig.me/j/...), making trust higher.",
+    attack: "Face Swap + Trending Audio → Custom Video"
+  },
+  {
+    name: "User Clicks Link",
+    icon: "👆",
+    desc: "User clicks the link from their own DMs, assuming it's a fun AI-generated video about them.",
+    color: "#00d4aa",
+    detail: "The link opens a web page that auto-starts the video in a new tab.",
+    attack: "Trusted Context → Low Friction Click"
+  },
+  {
+    name: "OAuth Token Captured",
+    icon: "🎫",
+    desc: "The video page redirects to Instagram's OAuth flow. Since the user is already logged in, the token is granted without prompting.",
+    color: "#f39c12",
+    detail: "No username/password needed — the user gets redirected back to the video, thinking it worked fine.",
+    attack: "Existing Session → Silent OAuth Grant"
+  },
+  {
+    name: "Account Hijacked",
+    icon: "🔓",
+    desc: "Attacker now has access to the user's Instagram account. They can post, send DMs, and the cycle repeats from new contacts.",
+    color: "#3498db",
+    detail: "The hacked account can generate deepfake links for 500+ contacts, creating a viral exploit chain.",
+    attack: "Full Access → Viral Propagation"
+  }
+];
+
+// Canvas setup
+const canvas = document.getElementById('main');
+const ctx = canvas.getContext('2d');
+let W, H;
+let currentPhase = 0;
+let phaseProgress = 0;
+let particles = [];
+let time = 0;
+
+function resize() {
+  const wrap = document.getElementById('canvas-wrap');
+  W = canvas.width = wrap.clientWidth * devicePixelRatio;
+  H = canvas.height = wrap.clientHeight * devicePixelRatio;
+  canvas.style.width = wrap.clientWidth + 'px';
+  canvas.style.height = wrap.clientHeight + 'px';
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+  initNodes();
+  initParticles();
+}
+
+const cw = () => canvas.width / devicePixelRatio;
+const ch = () => canvas.height / devicePixelRatio;
+
+let nodes = [];
+let nodePositions = [];
+
+function initNodes() {
+  const w = cw();
+  const h = ch();
+  // Layout: two columns alternating
+  const spacingX = w * 0.18;
+  const spacingY = h * 0.14;
+  const startY = h * 0.15;
+  nodePositions = [];
+  
+  for (let i = 0; i < 5; i++) {
+    const x = (i % 2 === 0) ? w * 0.25 : w * 0.75;
+    const y = startY + i * spacingY;
+    nodePositions.push({ x, y });
+  }
+}
+
+function initParticles() {
+  particles = [];
+  for (let i = 0; i < 60; i++) {
+    particles.push(createParticle());
+  }
+}
+
+function createParticle() {
+  const phase = Math.floor(Math.random() * 4);
+  const from = phasePositions[phase] || 0;
+  const to = phasePositions[phase + 1] || 1;
+  return {
+    phase,
+    t: Math.random(),
+    speed: 0.003 + Math.random() * 0.005,
+    size: 1.5 + Math.random() * 2,
+    alpha: 0.3 + Math.random() * 0.5,
+    from,
+    to
+  };
+}
+
+const phasePositions = [0, 1, 2, 3, 4];
+
+// CRT overlay
+function drawCRT() {
+  const w = cw();
+  const h = ch();
+  ctx.fillStyle = 'rgba(0,0,0,0.03)';
+  for (let y = 0; y < h; y += 3) {
+    ctx.fillRect(0, y, w, 1);
+  }
+}
+
+// Draw phase connections
+function drawConnections() {
+  const w = cw();
+  const h = ch();
+  
+  for (let i = 0; i < 4; i++) {
+    const from = nodePositions[i];
+    const to = nodePositions[i + 1];
+    const phase = phases[i];
+    
+    // Bezier curve
+    const mx = (from.x + to.x) / 2;
+    const my = (from.y + to.y) / 2;
+    const curvature = (to.x - from.x) * 0.15;
+    
+    ctx.beginPath();
+    ctx.moveTo(from.x, from.y);
+    ctx.bezierCurveTo(
+      from.x + (to.x - from.x) * 0.3 - curvature, from.y,
+      to.x - (to.x - from.x) * 0.3 + curvature, to.y,
+      to.x, to.y
+    );
+    ctx.strokeStyle = phase.color + '30';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 8]);
+    ctx.lineDashOffset = -time * 20;
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
+// Draw node glow based on current phase
+function drawNodes() {
+  const w = cw();
+  const h = ch();
+  
+  for (let i = 0; i < 5; i++) {
+    const pos = nodePositions[i];
+    const phase = phases[i];
+    const isActive = (i === currentPhase);
+    const isCompleted = (i < currentPhase);
+    const pulse = isActive ? 0.5 + 0.5 * Math.sin(time * 4) : 0.2;
+    
+    // Outer glow
+    ctx.beginPath();
+    ctx.arc(pos.x, pos.y, 30 + pulse * 20, 0, Math.PI * 2);
+    const gradient = ctx.createRadialGradient(pos.x, pos.y, 0, pos.x, pos.y, 30 + pulse * 20);
+    gradient.addColorStop(0, phase.color + (isActive ? '60' : '20'));
+    gradient.addColorStop(1, phase.color + '00');
+    ctx.fillStyle = gradient;
+    ctx.fill();
+    
+    // Core circle
+    ctx.beginPath();
+    ctx.arc(pos.x, pos.y, isActive ? 22 : 18, 0, Math.PI * 2);
+    ctx.fillStyle = isActive ? phase.color : phase.color + '40';
+    ctx.fill();
+    ctx.strokeStyle = phase.color;
+    ctx.lineWidth = isActive ? 3 : 2;
+    ctx.stroke();
+    
+    // Icon emoji (rendered as text)
+    ctx.font = `${isActive ? 20 : 16}px serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff';
+    ctx.fillText(phase.icon, pos.x, pos.y);
+    
+    // Phase label
+    ctx.font = `600 ${isActive ? 13 : 11}px monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = isActive ? phase.color : 'rgba(255,255,255,0.3)';
+    ctx.fillText(`PHASE ${i + 1}`, pos.x, pos.y + 32);
+    
+    // Completion indicator
+    if (isCompleted) {
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y - 28, 6, 0, Math.PI * 2);
+      ctx.fillStyle = phase.color;
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = '10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('✓', pos.x, pos.y - 28);
+    }
+  }
+}
+
+// Draw data stream particles
+function drawParticles() {
+  const w = cw();
+  const h = ch();
+  
+  for (const p of particles) {
+    p.t += p.speed;
+    if (p.t > 1) {
+      p.t = 0;
+      p.phase = Math.floor(Math.random() * 4);
+      p.from = p.phase;
+      p.to = p.phase + 1;
+    }
+    
+    const fromPos = nodePositions[p.from];
+    const toPos = nodePositions[p.to];
+    if (!fromPos || !toPos) continue;
+    
+    const mx = (fromPos.x + toPos.x) / 2;
+    const my = (fromPos.y + toPos.y) / 2;
+    const curvature = (toPos.x - fromPos.x) * 0.15;
+    
+    const bezierX = bezier(fromPos.x, fromPos.x + (toPos.x - fromPos.x) * 0.3 - curvature,
+                           toPos.x - (toPos.x - fromPos.x) * 0.3 + curvature, toPos.x, p.t);
+    const bezierY = bezier(fromPos.y, fromPos.y, toPos.y, toPos.y, p.t);
+    
+    const phase = phases[p.from];
+    ctx.beginPath();
+    ctx.arc(bezierX, bezierY, p.size, 0, Math.PI * 2);
+    ctx.fillStyle = phase.color;
+    ctx.globalAlpha = p.alpha * (isActive(p.from) ? 1 : 0.3);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+}
+
+function bezier(p0, p1, p2, p3, t) {
+  const mt = 1 - t;
+  return mt*mt*mt*p0 + 3*mt*mt*t*p1 + 3*mt*t*t*p2 + t*t*t*p3;
+}
+
+function isActive(phaseIdx) {
+  return phaseIdx === currentPhase || phaseIdx === currentPhase - 1;
+}
+
+// Draw scanning radar effect for active phase
+function drawScanEffect() {
+  const pos = nodePositions[currentPhase];
+  if (!pos) return;
+  
+  const w = cw();
+  const h = ch();
+  const scanRadius = 80 + 40 * Math.sin(time * 2);
+  
+  ctx.beginPath();
+  ctx.arc(pos.x, pos.y, scanRadius, 0, Math.PI * 2);
+  ctx.strokeStyle = phases[currentPhase].color + '20';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  
+  // Expanding ring
+  const ringPhase = (time * 0.5) % 1;
+  ctx.beginPath();
+  ctx.arc(pos.x, pos.y, ringPhase * 60, 0, Math.PI * 2);
+  ctx.strokeStyle = phases[currentPhase].color + '40';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+
+// Draw background grid
+function drawGrid() {
+  const w = cw();
+  const h = ch();
+  
+  ctx.strokeStyle = 'rgba(255,255,255,0.02)';
+  ctx.lineWidth = 1;
+  const gridSize = 40;
+  
+  for (let x = 0; x < w; x += gridSize) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
+  }
+  for (let y = 0; y < h; y += gridSize) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
+}
+
+// Draw flow arrows between phases
+function drawArrows() {
+  for (let i = 0; i < 4; i++) {
+    if (i + 1 >= 5) break;
+    const from = nodePositions[i];
+    const to = nodePositions[i + 1];
+    if (!from || !to) continue;
+    
+    const mx = (from.x + to.x) / 2;
+    const my = (from.y + to.y) / 2;
+    const isActive = (i === currentPhase);
+    
+    // Arrow triangle pointing toward next phase
+    const angle = Math.atan2(to.y - from.y, to.x - from.x);
+    ctx.save();
+    ctx.translate(mx, my);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.moveTo(8, 0);
+    ctx.lineTo(-6, -5);
+    ctx.lineTo(-6, 5);
+    ctx.closePath();
+    ctx.fillStyle = isActive ? phases[i].color + '80' : 'rgba(255,255,255,0.05)';
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+// Timeline dots
+function buildTimeline() {
+  const container = document.getElementById('timeline');
+  container.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i <= currentPhase ? ' active' : '');
+    dot.addEventListener('click', () => {
+      currentPhase = i;
+      updatePanel();
+    });
+    container.appendChild(dot);
+  }
+}
+
+function updatePanel() {
+  const phase = phases[currentPhase];
+  document.getElementById('panel-icon').textContent = phase.icon;
+  document.getElementById('panel-phase').textContent = `PHASE ${currentPhase + 1} OF 5`;
+  document.getElementById('panel-title').textContent = phase.name;
+  document.getElementById('panel-desc').textContent = phase.desc;
+  buildTimeline();
+}
+
+// Animate phase progression
+let phaseTimer = 0;
+const PHASE_DURATION = 3; // seconds per phase
+
+function update(dt) {
+  time += dt;
+  phaseTimer += dt;
+  
+  if (phaseTimer >= PHASE_DURATION) {
+    phaseTimer = 0;
+    currentPhase = (currentPhase + 1) % 5;
+    updatePanel();
+  }
+}
+
+// Main render loop
+let lastTime = 0;
+function render(timestamp) {
+  const dt = Math.min((timestamp - lastTime) / 1000, 0.1);
+  lastTime = timestamp;
+  
+  update(dt);
+  
+  const w = cw();
+  const h = ch();
+  
+  // Clear
+  ctx.clearRect(0, 0, w, h);
+  
+  // Background
+  ctx.fillStyle = 'var(--bg)';
+  ctx.fillRect(0, 0, w, h);
+  
+  // Subtle radial gradient background
+  const bgGrad = ctx.createRadialGradient(w/2, h/2, 0, w/2, h/2, w * 0.6);
+  bgGrad.addColorStop(0, 'rgba(142,68,173,0.03)');
+  bgGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, w, h);
+  
+  drawGrid();
+  drawConnections();
+  drawArrows();
+  drawNodes();
+  drawParticles();
+  drawScanEffect();
+  drawCRT();
+  
+  requestAnimationFrame(render);
+}
+
+// Touch/mouse interaction for phase navigation
+canvas.addEventListener('click', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  
+  for (let i = 0; i < 5; i++) {
+    const pos = nodePositions[i];
+    if (!pos) continue;
+    const dist = Math.sqrt((x - pos.x) ** 2 + (y - pos.y) ** 2);
+    if (dist < 35) {
+      currentPhase = i;
+      phaseTimer = 0;
+      updatePanel();
+      return;
+    }
+  }
+});
+
+canvas.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  const touch = e.touches[0];
+  const rect = canvas.getBoundingClientRect();
+  const x = touch.clientX - rect.left;
+  const y = touch.clientY - rect.top;
+  
+  for (let i = 0; i < 5; i++) {
+    const pos = nodePositions[i];
+    if (!pos) continue;
+    const dist = Math.sqrt((x - pos.x) ** 2 + (y - pos.y) ** 2);
+    if (dist < 40) {
+      currentPhase = i;
+      phaseTimer = 0;
+      updatePanel();
+      return;
+    }
+  }
+}, { passive: false });
+
+// Keyboard navigation
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+    currentPhase = (currentPhase + 1) % 5;
+    phaseTimer = 0;
+    updatePanel();
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    currentPhase = (currentPhase - 1 + 5) % 5;
+    phaseTimer = 0;
+    updatePanel();
+  }
+});
+
+// Init
+resize();
+window.addEventListener('resize', resize);
+updatePanel();
+requestAnimationFrame(render);
+</script>
+</body>
+</html>
